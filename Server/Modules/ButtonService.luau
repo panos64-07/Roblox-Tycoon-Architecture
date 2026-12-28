@@ -1,6 +1,5 @@
 local ButtonService = {}
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -8,51 +7,12 @@ local RebirthService = require(script.Parent.RebirthService)
 
 local playSoundEvent = ReplicatedStorage:WaitForChild("PlaySound")
 
-local BUILDING_ANIMATION_POSITION_OFFSET_AMOUNT = 2
-local BUILDING_ANIMATION_PART_DELAY = 0.01
-
--- Tracks Gamepasses purchased during the current session to bypass Roblox's ownership cache
+-- Cache passes bought during the current session
 local sessionOwnedPasses = {}
 
 Players.PlayerRemoving:Connect(function(leavingPlayer)
 	sessionOwnedPasses[leavingPlayer.UserId] = nil
 end)
-
-local function animateBuildingIn(buildingModel)
-	local partsInfo = {}
-	local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-
-	for _, part in buildingModel:GetDescendants() do
-		if part:IsA("BasePart") and part.Anchored then
-			partsInfo[part] = {
-				CFrame = part.CFrame,
-				Transparency = part.Transparency,
-				CanCollide = part.CanCollide
-			}
-
-			local dropDepth = math.clamp(part.Size.Y, 3, 12)
-			part.CFrame *= CFrame.new(0, -dropDepth, 0)
-			part.Transparency = 1
-			part.CanCollide = false
-		end
-	end
-
-	for part, original in partsInfo do
-		local tween = TweenService:Create(part, tweenInfo, {
-			CFrame = original.CFrame,
-			Transparency = original.Transparency
-		})
-
-		tween.Completed:Connect(function()
-			part.Transparency = original.Transparency
-			part.CFrame = original.CFrame
-			part.CanCollide = original.CanCollide
-		end)
-
-		tween:Play()
-		task.wait(BUILDING_ANIMATION_PART_DELAY)
-	end
-end
 
 local function playButtonSound(targetPlayer, soundName)
 	if targetPlayer and soundName then
@@ -100,10 +60,6 @@ function ButtonService.InitializeButtons(tycoonModel, player)
 		else
 			newItem.Parent = purchasesFolder
 		end
-
-		--task.spawn(function()
-		--	animateBuildingIn(newItem)
-		--end)
 	end
 
 	local function updateButtonColors()
@@ -135,7 +91,7 @@ function ButtonService.InitializeButtons(tycoonModel, player)
 	updateButtonColors()
 	local cashConn = cash.Changed:Connect(updateButtonColors)
 
-	-- Spawns the item immediately once the Gamepass purchase prompt succeeds
+	-- Unlock item immediately after gamepass purchase
 	local passConn = MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(purchasingPlayer, passId, wasPurchased)
 		if purchasingPlayer ~= player or not wasPurchased then return end
 
