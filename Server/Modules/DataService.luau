@@ -37,7 +37,7 @@ local function setupLeaderstats(player)
 	rebirthMultiplier.Name = "RebirthMultiplier"
 	rebirthMultiplier.Parent = player
 
-	-- Respawns the player at their owned plot without requiring Teams
+	-- Spawn player at their tycoon
 	player.CharacterAdded:Connect(function(character)
 		local tycoon = tycoonOwned.Value
 		if tycoon then
