@@ -12,4 +12,4 @@ MonetizationService.Start()
 RebirthService.Start()
 TycoonService.InitializeDoors(TycoonsFolder)
 
-print("Game Started: All services running smoothly.")
+print("Services initialized")
