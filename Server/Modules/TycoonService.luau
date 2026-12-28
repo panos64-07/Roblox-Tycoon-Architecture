@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local MonetizationService = require(ServerScriptService.Modules.MonetizationService)
 local playSoundEvent = ReplicatedStorage:WaitForChild("PlaySound")
 
 local PLOT_COLORS = {
@@ -54,9 +55,7 @@ function TycoonService.InitializeCollector(tycoon)
 				local leaderstats = player:FindFirstChild("leaderstats")
 				local cash = leaderstats and leaderstats:FindFirstChild("Cash")
 				local multiplierValue = player:FindFirstChild("RebirthMultiplier") and player.RebirthMultiplier.Value or 1
-
-				local MonetizationService = require(ServerScriptService.Modules.MonetizationService)
-				local hasDouble = MonetizationService.HasDoubleCash and MonetizationService.HasDoubleCash(player) or false
+				local hasDouble = MonetizationService.HasDoubleCash(player)
 
 				local finalCash = math.round(uncollected * multiplierValue * (hasDouble and 2 or 1))
 
@@ -100,7 +99,7 @@ function TycoonService.InitializeSingleDoor(tycoon)
 			end
 
 			playSoundEvent:FireClient(player, "ClaimSound")
-			print("🎉 💸 " .. player.Name .. " claimed " .. tycoon.Name .. "!")
+			print(player.Name .. " claimed " .. tycoon.Name)
 
 			claimEvent:Fire(tycoon, player)
 		end
@@ -147,7 +146,7 @@ function TycoonService.InitializeDoors(tycoonsFolder)
 			tycoonTemplate:PivotTo(plotFloor.CFrame)
 		end
 
-		-- Disables default auto-spawn so other players cannot spawn inside another owner's plot
+		-- Disable default spawn so random players don't spawn here
 		local spawnLoc = tycoonTemplate:FindFirstChild("MainItems") and tycoonTemplate.MainItems:FindFirstChild("Spawn")
 		if spawnLoc then
 			spawnLoc.Enabled = false
@@ -179,7 +178,7 @@ function TycoonService.ReleaseTycoon(player)
 			local restoredPlot = emptyTemplate:Clone()
 			restoredPlot.Parent = activeTycoonsFolder
 			TycoonService.InitializeSingleDoor(restoredPlot)
-			print("🧹 Released " .. plotName .. " after " .. player.Name .. " left.")
+			print("Released " .. plotName .. " after " .. player.Name .. " left")
 		end
 	end
 end
